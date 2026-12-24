@@ -1,5 +1,4 @@
-import React from "react";
-import { ArrowUp, Code2, Heart } from "lucide-react";
+import { ArrowUp, Terminal } from "lucide-react";
 
 export default function Footer() {
   const scrollToTop = () => {
@@ -7,27 +6,29 @@ export default function Footer() {
   };
 
   return (
-    <footer className="relative py-12 px-6 md:px-12 border-t border-white/10 bg-[#050714]">
-      <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-cyan-500/20 border border-cyan-400/30 flex items-center justify-center text-cyan-400">
-            <Code2 className="w-4 h-4" />
+    <footer className="relative z-10 py-8 px-5 md:px-10 border-t border-cyan-500/15 bg-[#040610]">
+      <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-lg bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-cyan-400">
+            <Terminal className="w-4 h-4" />
           </div>
-          <span className="font-extrabold text-white text-lg tracking-wider">
+          <span className="font-display font-bold text-white text-sm tracking-wider">
             TEJURA<span className="text-cyan-400">.RAHUL</span>
           </span>
         </div>
 
-        <p className="text-gray-400 text-sm text-center font-light flex items-center gap-1.5">
-          © {new Date().getFullYear()} Tejura Rahul • Designed & Built with 3D React & Tailwind
+        <p className="text-slate-400 text-xs font-mono-code text-center">
+          © {new Date().getFullYear()} Tejura Rahul // Flutter &amp; React Engineer
         </p>
 
         <button
+          type="button"
           onClick={scrollToTop}
-          className="p-3 rounded-2xl bg-white/5 border border-white/10 text-cyan-400 hover:border-cyan-400 hover:bg-cyan-500/20 transition shadow-lg"
+          aria-label="Scroll back to top"
+          className="p-2.5 rounded-xl bg-white/5 border border-white/10 text-cyan-400 hover:border-cyan-400 transition"
           title="Back to Top"
         >
-          <ArrowUp className="w-5 h-5" />
+          <ArrowUp className="w-4 h-4" />
         </button>
       </div>
     </footer>

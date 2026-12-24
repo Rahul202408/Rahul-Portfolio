@@ -1,113 +1,109 @@
-import React from "react";
-import TiltCard from "./TiltCard";
-import { User, Code2, Cpu, Rocket, ShieldCheck, Sparkles } from "lucide-react";
+import { Code2, Cpu, Rocket, ShieldCheck, MapPin, GraduationCap } from "lucide-react";
+import Reveal from "./Reveal";
+import { personalInfo } from "../data/portfolioData";
 
 export default function About() {
   const highlights = [
     {
-      icon: <Code2 className="w-8 h-8 text-cyan-400" />,
-      title: "Cross-Platform Engineering",
-      desc: "Building seamless high-performance Flutter mobile apps for Android & iOS alongside responsive React web portals.",
+      icon: <Code2 className="w-5 h-5 text-cyan-400" />,
+      title: "Cross-Platform Core",
+      desc: "Reliable Flutter mobile apps for Android & iOS alongside responsive React web portals.",
     },
     {
-      icon: <Cpu className="w-8 h-8 text-purple-400" />,
-      title: "Modern UI/UX Aesthetic",
-      desc: "Crafting glassmorphic 3D designs, smooth micro-interactions, responsive layouts, and eye-catching visual aesthetics.",
+      icon: <Cpu className="w-5 h-5 text-purple-400" />,
+      title: "Interactive HUD & UI",
+      desc: "Accessible, high-contrast 3D & cyber interfaces with smooth micro-interactions.",
     },
     {
-      icon: <Rocket className="w-8 h-8 text-sky-400" />,
-      title: "Performance & Scalability",
-      desc: "Writing clean, modular, maintainable code with strict state management and optimal API integration.",
+      icon: <Rocket className="w-5 h-5 text-sky-400" />,
+      title: "Performance Tuned",
+      desc: "Modular, maintainable code with clean state management and offline-first storage.",
     },
     {
-      icon: <ShieldCheck className="w-8 h-8 text-emerald-400" />,
-      title: "End-to-End Delivery",
-      desc: "From conceptual UI/UX wireframes to Play Store deployment and production deployment.",
+      icon: <ShieldCheck className="w-5 h-5 text-emerald-400" />,
+      title: "End-to-End Shipping",
+      desc: "From wireframes and local SQLite databases all the way to Play Store & Netlify.",
     },
   ];
 
   return (
-    <section id="about" className="relative py-28 px-6 md:px-12 lg:px-20">
+    <section id="about" className="py-20 px-5 md:px-10 border-t border-cyan-500/15">
       <div className="max-w-7xl mx-auto">
-        {/* Section Header */}
-        <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-400 text-sm font-semibold mb-4">
-            <User className="w-4 h-4" /> ABOUT ME
+        <div className="text-center mb-14">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-400 text-xs font-mono-code font-semibold mb-4">
+            <Code2 className="w-3.5 h-3.5" /> ABOUT ME
           </div>
-          <h2 className="text-4xl md:text-6xl font-black tracking-tight">
-            WHO AM <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500">I</span>
+          <h2 className="font-display text-4xl md:text-5xl font-bold tracking-tight text-white">
+            WHO AM{" "}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500">
+              I
+            </span>
           </h2>
-          <p className="mt-4 text-gray-400 text-lg max-w-2xl mx-auto">
-            A computer science software developer with a relentless passion for creating high-impact digital applications.
+          <p className="mt-3 text-slate-400 text-base md:text-lg max-w-2xl mx-auto">
+            Computer Science Engineer focused on shipping high-impact mobile and web products.
           </p>
         </div>
 
-        {/* Top 2 Banner Cards */}
-        <div className="grid lg:grid-cols-2 gap-8 mb-12">
-          {/* My Journey Card */}
-          <TiltCard>
-            <div className="glass-card rounded-[32px] p-8 md:p-10 h-full border border-white/10 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="p-3 rounded-2xl bg-cyan-500/20 text-cyan-400 border border-cyan-400/30">
-                    <Sparkles className="w-6 h-6" />
-                  </div>
-                  <h3 className="text-2xl font-extrabold text-white">My Journey</h3>
-                </div>
-                <p className="text-gray-300 text-lg leading-relaxed font-light">
-                  I am <strong className="text-cyan-400 font-semibold">Tejura Rahul</strong>, a Computer Science Developer based in Rajkot, Gujarat.
-                  My passion lies at the intersection of powerful frontend logic and immersive design.
-                  I specialize in crafting mobile applications published on the Google Play Store and complex React web applications.
-                </p>
-              </div>
-
-              <div className="mt-8 pt-6 border-t border-white/10 flex items-center justify-between">
-                <span className="text-sm font-mono text-cyan-400">📍 Rajkot, Gujarat, India</span>
-                <span className="text-sm font-mono text-purple-400">🎓 CS Engg (Darshan Uni • 6.60 CGPA)</span>
-              </div>
-            </div>
-          </TiltCard>
-
-          {/* Philosophy / Mindset Card */}
-          <TiltCard>
-            <div className="glass-card rounded-[32px] p-8 md:p-10 h-full border border-white/10 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="p-3 rounded-2xl bg-purple-500/20 text-purple-400 border border-purple-400/30">
-                    <Code2 className="w-6 h-6" />
-                  </div>
-                  <h3 className="text-2xl font-extrabold text-white">Development Focus</h3>
-                </div>
-                <p className="text-gray-300 text-lg leading-relaxed font-light">
-                  Whether building an intuitive Flutter app like <em className="text-cyan-300">Anusthan Jaap</em> or an interactive e-commerce React platform like <em className="text-purple-300">Comfy React Website</em>, I prioritize clean architecture, responsive layouts, and slick 3D user interfaces.
-                </p>
-              </div>
-
-              <div className="mt-8 pt-6 border-t border-white/10 flex flex-wrap gap-2">
-                <span className="px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-300 text-xs font-mono">
-                  #FlutterDev
+        <div className="grid lg:grid-cols-12 gap-6 mb-6">
+          <Reveal direction="left" delay={60} className="lg:col-span-7">
+            <div className="hud-card rounded-3xl p-7 h-full flex flex-col justify-between">
+              <p className="text-slate-300 text-base md:text-lg leading-relaxed font-light">
+                I&apos;m <strong className="text-cyan-300 font-semibold">{personalInfo.name}</strong>,
+                a developer based in Rajkot, Gujarat. I specialize in turning ideas into fast,
+                real-world software — from offline-first Flutter apps published on the Google Play
+                Store to responsive React.js web applications.
+              </p>
+              <div className="mt-6 pt-5 border-t border-white/10 flex flex-wrap gap-6 text-xs font-mono-code text-slate-300">
+                <span className="flex items-center gap-2">
+                  <MapPin className="w-4 h-4 text-cyan-400" />
+                  {personalInfo.location}
                 </span>
-                <span className="px-3 py-1 rounded-full bg-purple-500/10 text-purple-300 text-xs font-mono">
-                  #ReactJS
-                </span>
-                <span className="px-3 py-1 rounded-full bg-sky-500/10 text-sky-300 text-xs font-mono">
-                  #UIUXDesign
+                <span className="flex items-center gap-2">
+                  <GraduationCap className="w-4 h-4 text-purple-400" />
+                  {personalInfo.education}
                 </span>
               </div>
             </div>
-          </TiltCard>
+          </Reveal>
+
+          <Reveal direction="right" delay={140} className="lg:col-span-5">
+            <div className="hud-card rounded-3xl p-7 h-full flex flex-col justify-between">
+              <div>
+                <h3 className="text-xs font-mono-code uppercase tracking-wider text-purple-400 mb-3 font-semibold">
+                  ENGINEERING_FOCUS
+                </h3>
+                <p className="text-slate-300 text-sm md:text-base leading-relaxed font-light">
+                  Whether shipping utility apps like{" "}
+                  <span className="text-cyan-300 font-medium">Anusthan Jaap</span> and{" "}
+                  <span className="text-cyan-300 font-medium">Daily Expense Tracker</span> or building
+                  e-commerce frontends in React, I prioritize clean architecture and smooth UX.
+                </p>
+              </div>
+              <div className="mt-6 flex flex-wrap gap-2">
+                {["#Flutter", "#ReactJS", "#PlayStore", "#Firebase", "#3D_UI"].map((tag) => (
+                  <span
+                    key={tag}
+                    className="px-2.5 py-1 rounded-lg bg-black/40 border border-cyan-500/20 text-cyan-300 text-xs font-mono-code"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </Reveal>
         </div>
 
-        {/* 4 Feature Highlights Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {highlights.map((item, idx) => (
-            <TiltCard key={idx} maxTilt={10}>
-              <div className="glass-card rounded-[28px] p-7 h-full border border-white/10 hover:border-cyan-400/40 transition duration-300">
-                <div className="mb-5">{item.icon}</div>
-                <h4 className="text-xl font-bold text-white mb-2">{item.title}</h4>
-                <p className="text-gray-400 text-sm leading-relaxed">{item.desc}</p>
+            <Reveal key={item.title} delay={idx * 90}>
+              <div className="hud-card rounded-2xl p-5 h-full">
+                <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center mb-4">
+                  {item.icon}
+                </div>
+                <h3 className="font-display text-base font-bold text-white mb-1.5">{item.title}</h3>
+                <p className="text-slate-400 text-xs sm:text-sm leading-relaxed">{item.desc}</p>
               </div>
-            </TiltCard>
+            </Reveal>
           ))}
         </div>
       </div>

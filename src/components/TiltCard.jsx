@@ -1,17 +1,21 @@
-import React, { useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 export default function TiltCard({
   children,
   className = "",
   glare = true,
-  maxTilt = 15,
+  maxTilt = 10,
 }) {
   const cardRef = useRef(null);
   const [style, setStyle] = useState({});
   const [glareStyle, setGlareStyle] = useState({});
 
+  const prefersReducedMotion =
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   const handleMouseMove = (e) => {
-    if (!cardRef.current) return;
+    if (prefersReducedMotion || !cardRef.current) return;
     const rect = cardRef.current.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
@@ -28,24 +32,26 @@ export default function TiltCard({
     setStyle({
       transform: `perspective(1000px) rotateX(${rotateX.toFixed(
         2
-      )}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.03, 1.03, 1.03)`,
-      transition: "transform 0.1s ease-out",
+      )}deg) rotateY(${rotateY.toFixed(2)}deg) translateZ(12px) scale3d(1.02, 1.02, 1.02)`,
+      transition: "transform 0.08s ease-out",
     });
 
-    setGlareStyle({
-      background: `radial-gradient(circle at ${glareX}% ${glareY}%, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 80%)`,
-      opacity: 1,
-    });
+    if (glare) {
+      setGlareStyle({
+        background: `radial-gradient(circle at ${glareX}% ${glareY}%, rgba(56, 189, 248, 0.22) 0%, rgba(168, 85, 247, 0.08) 40%, rgba(255,255,255,0) 75%)`,
+        opacity: 1,
+      });
+    }
   };
 
   const handleMouseLeave = () => {
     setStyle({
-      transform: "perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)",
-      transition: "transform 0.5s ease-in-out",
+      transform: "perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0px) scale3d(1, 1, 1)",
+      transition: "transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)",
     });
     setGlareStyle({
       opacity: 0,
-      transition: "opacity 0.5s ease-in-out",
+      transition: "opacity 0.45s ease-out",
     });
   };
 
@@ -55,9 +61,9 @@ export default function TiltCard({
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       style={style}
-      className={`relative preserve-3d cursor-pointer ${className}`}
+      className={`relative preserve-3d ${className}`}
     >
-      {glare && (
+      {glare && !prefersReducedMotion && (
         <div
           className="pointer-events-none absolute inset-0 rounded-[inherit] transition-opacity duration-300 z-30"
           style={glareStyle}

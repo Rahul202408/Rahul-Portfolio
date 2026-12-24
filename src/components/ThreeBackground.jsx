@@ -1,5 +1,32 @@
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import * as THREE from "three";
+
+function createSoftParticleTexture() {
+  const size = 64;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+
+  const grad = ctx.createRadialGradient(
+    size / 2,
+    size / 2,
+    0,
+    size / 2,
+    size / 2,
+    size / 2
+  );
+  grad.addColorStop(0, "rgba(255, 255, 255, 1)");
+  grad.addColorStop(0.35, "rgba(200, 240, 255, 0.7)");
+  grad.addColorStop(1, "rgba(200, 240, 255, 0)");
+
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.needsUpdate = true;
+  return tex;
+}
 
 export default function ThreeBackground() {
   const mountRef = useRef(null);
@@ -8,132 +35,180 @@ export default function ThreeBackground() {
     const currentRef = mountRef.current;
     if (!currentRef) return;
 
-    // Scene setup
-    const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x050714, 0.0015);
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    const isMobile = window.innerWidth < 768;
 
-    // Camera setup
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x060b16, 0.022);
+
     const camera = new THREE.PerspectiveCamera(
-      75,
+      55,
       window.innerWidth / window.innerHeight,
       0.1,
-      1000
+      160
     );
-    camera.position.z = 30;
+    camera.position.set(0, 5.5, 26);
 
-    // Renderer setup
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !isMobile });
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.25 : 1.75));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
     currentRef.appendChild(renderer.domElement);
 
-    // Lighting
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+    // Glacial Atmospheric Lighting
+    const ambientLight = new THREE.AmbientLight(0x7dd3fc, 0.45);
     scene.add(ambientLight);
 
-    const pointLight1 = new THREE.PointLight(0x06b6d4, 3, 100);
-    pointLight1.position.set(20, 20, 20);
-    scene.add(pointLight1);
+    const keyLight = new THREE.DirectionalLight(0xe0f2fe, 2.2);
+    keyLight.position.set(18, 28, 16);
+    scene.add(keyLight);
 
-    const pointLight2 = new THREE.PointLight(0xa855f7, 3, 100);
-    pointLight2.position.set(-20, -20, -10);
-    scene.add(pointLight2);
+    const rimLightCyan = new THREE.PointLight(0x06b6d4, 4.5, 70);
+    rimLightCyan.position.set(-16, 8, 10);
+    scene.add(rimLightCyan);
 
-    // 3D Objects Group
-    const group = new THREE.Group();
-    scene.add(group);
+    const rimLightViolet = new THREE.PointLight(0x818cf8, 3.5, 70);
+    rimLightViolet.position.set(16, 4, -12);
+    scene.add(rimLightViolet);
 
-    // Main 3D Floating Torus Knot
-    const geometry = new THREE.TorusKnotGeometry(8, 2.5, 120, 16);
-    const material = new THREE.MeshStandardMaterial({
-      color: 0x06b6d4,
-      wireframe: true,
-      emissive: 0x0f172a,
-      roughness: 0.2,
-      metalness: 0.8,
+    // 1. Low-Poly Crystalline Glacial Mountain Terrain
+    const segX = isMobile ? 32 : 48;
+    const segY = isMobile ? 24 : 36;
+    const terrainGeom = new THREE.PlaneGeometry(130, 95, segX, segY);
+    terrainGeom.rotateX(-Math.PI / 2);
+
+    const posAttr = terrainGeom.attributes.position;
+    for (let i = 0; i < posAttr.count; i++) {
+      const x = posAttr.getX(i);
+      const z = posAttr.getZ(i);
+
+      // Multi-octave crystalline peaks (higher on sides, valley in center)
+      const valley = Math.min(Math.abs(x) / 22, 1.4);
+      const ridge1 = Math.sin(x * 0.11) * Math.cos(z * 0.12) * 5.2;
+      const ridge2 = Math.sin(x * 0.27 + z * 0.19) * 2.1;
+      const ridge3 = Math.cos(x * 0.5 - z * 0.4) * 0.85;
+      const height = (ridge1 + ridge2 + ridge3) * (0.45 + valley * 0.75);
+
+      posAttr.setY(i, height - 7.5);
+    }
+    terrainGeom.computeVertexNormals();
+
+    const terrainMat = new THREE.MeshStandardMaterial({
+      color: 0x0f1f3a,
+      emissive: 0x041022,
+      roughness: 0.35,
+      metalness: 0.65,
+      flatShading: true,
     });
-    const torusKnot = new THREE.Mesh(geometry, material);
-    torusKnot.position.set(15, 0, -10);
-    group.add(torusKnot);
+    const terrainMesh = new THREE.Mesh(terrainGeom, terrainMat);
+    terrainMesh.position.set(0, -1, -18);
+    scene.add(terrainMesh);
 
-    // Orbiting 3D Icosahedron
-    const icoGeom = new THREE.IcosahedronGeometry(5, 1);
-    const icoMat = new THREE.MeshStandardMaterial({
-      color: 0xa855f7,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.6,
-    });
-    const icoMesh = new THREE.Mesh(icoGeom, icoMat);
-    icoMesh.position.set(-18, 8, -5);
-    group.add(icoMesh);
-
-    // Orbiting Octahedron
-    const octaGeom = new THREE.OctahedronGeometry(4, 0);
-    const octaMat = new THREE.MeshStandardMaterial({
+    // Subtle icy edge wireframe overlay on terrain for crisp crystalline facets
+    const terrainWireMat = new THREE.MeshBasicMaterial({
       color: 0x38bdf8,
       wireframe: true,
       transparent: true,
-      opacity: 0.7,
+      opacity: 0.08,
     });
-    const octaMesh = new THREE.Mesh(octaGeom, octaMat);
-    octaMesh.position.set(-10, -12, 5);
-    group.add(octaMesh);
+    const terrainWire = new THREE.Mesh(terrainGeom, terrainWireMat);
+    terrainWire.position.copy(terrainMesh.position);
+    terrainWire.position.y += 0.03;
+    scene.add(terrainWire);
 
-    // Starfield Particles
-    const particlesCount = 1200;
-    const posArray = new Float32Array(particlesCount * 3);
-    const colorArray = new Float32Array(particlesCount * 3);
+    // 2. Floating Faceted Ice-Crystal Shards
+    const shardGeom = new THREE.OctahedronGeometry(1, 0);
+    const shardMat = new THREE.MeshStandardMaterial({
+      color: 0xbae6fd,
+      emissive: 0x0c4a6e,
+      emissiveIntensity: 0.45,
+      roughness: 0.12,
+      metalness: 0.85,
+      flatShading: true,
+      transparent: true,
+      opacity: 0.85,
+    });
 
-    const color1 = new THREE.Color(0x06b6d4);
-    const color2 = new THREE.Color(0xa855f7);
+    const shardCount = isMobile ? 10 : 18;
+    const shards = [];
+    for (let i = 0; i < shardCount; i++) {
+      const shard = new THREE.Mesh(shardGeom, shardMat);
+      const scaleX = 0.45 + Math.random() * 0.9;
+      const scaleY = 1.2 + Math.random() * 2.1;
+      shard.scale.set(scaleX, scaleY, scaleX);
 
-    for (let i = 0; i < particlesCount * 3; i += 3) {
-      posArray[i] = (Math.random() - 0.5) * 120;
-      posArray[i + 1] = (Math.random() - 0.5) * 120;
-      posArray[i + 2] = (Math.random() - 0.5) * 100;
+      const baseX = (Math.random() - 0.5) * 44;
+      const baseY = 0.5 + Math.random() * 11;
+      const baseZ = -4 - Math.random() * 34;
 
-      const mixedColor = color1.clone().lerp(color2, Math.random());
-      colorArray[i] = mixedColor.r;
-      colorArray[i + 1] = mixedColor.g;
-      colorArray[i + 2] = mixedColor.b;
+      shard.position.set(baseX, baseY, baseZ);
+      shard.rotation.set(
+        Math.random() * 0.5,
+        Math.random() * Math.PI,
+        Math.random() * 0.4
+      );
+
+      scene.add(shard);
+      shards.push({
+        mesh: shard,
+        baseY,
+        speed: 0.4 + Math.random() * 0.6,
+        phase: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.35,
+      });
     }
 
-    const particlesGeometry = new THREE.BufferGeometry();
-    particlesGeometry.setAttribute(
-      "position",
-      new THREE.BufferAttribute(posArray, 3)
-    );
-    particlesGeometry.setAttribute(
-      "color",
-      new THREE.BufferAttribute(colorArray, 3)
-    );
+    // 3. Atmospheric Ice-Dust / Snow Particles
+    const particleTexture = createSoftParticleTexture();
+    const snowCount = isMobile ? 300 : 600;
+    const snowPos = new Float32Array(snowCount * 3);
+    for (let i = 0; i < snowCount * 3; i += 3) {
+      snowPos[i] = (Math.random() - 0.5) * 70;
+      snowPos[i + 1] = Math.random() * 30 - 5;
+      snowPos[i + 2] = (Math.random() - 0.5) * 60 - 5;
+    }
 
-    const particlesMaterial = new THREE.PointsMaterial({
-      size: 0.25,
-      vertexColors: true,
+    const snowGeom = new THREE.BufferGeometry();
+    snowGeom.setAttribute("position", new THREE.BufferAttribute(snowPos, 3));
+
+    const snowMat = new THREE.PointsMaterial({
+      size: 0.35,
+      map: particleTexture,
+      color: 0xe0f2fe,
       transparent: true,
-      opacity: 0.8,
+      opacity: 0.6,
+      depthWrite: false,
       blending: THREE.AdditiveBlending,
     });
 
-    const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
-    scene.add(particlesMesh);
+    const snowMesh = new THREE.Points(snowGeom, snowMat);
+    scene.add(snowMesh);
 
-    // Mouse Interaction
     let mouseX = 0;
     let mouseY = 0;
-    let targetX = 0;
-    let targetY = 0;
+    let scrollProgress = 0;
 
     const handleMouseMove = (event) => {
       mouseX = (event.clientX / window.innerWidth - 0.5) * 2;
       mouseY = (event.clientY / window.innerHeight - 0.5) * 2;
     };
 
-    window.addEventListener("mousemove", handleMouseMove);
+    const handleScroll = () => {
+      const maxScroll = Math.max(
+        document.documentElement.scrollHeight - window.innerHeight,
+        1
+      );
+      scrollProgress = window.scrollY / maxScroll;
+    };
 
-    // Window Resize Handler
+    if (!prefersReducedMotion) {
+      window.addEventListener("mousemove", handleMouseMove, { passive: true });
+      window.addEventListener("scroll", handleScroll, { passive: true });
+    }
+
     const handleResize = () => {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
@@ -142,47 +217,65 @@ export default function ThreeBackground() {
 
     window.addEventListener("resize", handleResize);
 
-    // Animation Loop
-    let clock = new THREE.Clock();
+    const clock = new THREE.Clock();
     let animationFrameId;
 
     const animate = () => {
-      const elapsedTime = clock.getElapsedTime();
+      const t = clock.getElapsedTime();
 
-      // Rotate 3D Objects
-      torusKnot.rotation.x = elapsedTime * 0.2;
-      torusKnot.rotation.y = elapsedTime * 0.3;
+      if (!prefersReducedMotion) {
+        // Float and slowly spin crystalline ice shards
+        for (const s of shards) {
+          s.mesh.position.y = s.baseY + Math.sin(t * s.speed + s.phase) * 0.75;
+          s.mesh.rotation.y += s.rotSpeed * 0.016;
+        }
 
-      icoMesh.rotation.x = -elapsedTime * 0.25;
-      icoMesh.rotation.z = elapsedTime * 0.15;
+        // Gentle snowfall drift
+        const snowAttr = snowGeom.attributes.position;
+        for (let i = 0; i < snowAttr.count; i++) {
+          let y = snowAttr.getY(i) - 0.025;
+          if (y < -6) y = 24;
+          snowAttr.setY(i, y);
+        }
+        snowAttr.needsUpdate = true;
 
-      octaMesh.rotation.y = elapsedTime * 0.4;
+        // Smooth camera glide on scroll + mouse parallax
+        const targetX = mouseX * 2.6;
+        const targetY = 5.5 - mouseY * 1.4 - scrollProgress * 2.2;
+        const targetZ = 26 - scrollProgress * 12;
 
-      particlesMesh.rotation.y = elapsedTime * 0.05;
-
-      // Mouse Parallax Lerp
-      targetX = mouseX * 3;
-      targetY = mouseY * 3;
-
-      group.rotation.y += 0.05 * (targetX - group.rotation.y);
-      group.rotation.x += 0.05 * (targetY - group.rotation.x);
+        camera.position.x += (targetX - camera.position.x) * 0.04;
+        camera.position.y += (targetY - camera.position.y) * 0.04;
+        camera.position.z += (targetZ - camera.position.z) * 0.04;
+        camera.lookAt(mouseX * 1.2, 1.5 - scrollProgress * 1.5, -16);
+      }
 
       renderer.render(scene, camera);
-      animationFrameId = requestAnimationFrame(animate);
+      if (!prefersReducedMotion) {
+        animationFrameId = requestAnimationFrame(animate);
+      }
     };
 
     animate();
 
-    // Cleanup
     return () => {
-      cancelAnimationFrame(animationFrameId);
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
       window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", handleResize);
-      if (currentRef && renderer.domElement) {
+
+      if (currentRef && renderer.domElement && currentRef.contains(renderer.domElement)) {
         currentRef.removeChild(renderer.domElement);
       }
-      geometry.dispose();
-      material.dispose();
+
+      terrainGeom.dispose();
+      terrainMat.dispose();
+      terrainWireMat.dispose();
+      shardGeom.dispose();
+      shardMat.dispose();
+      snowGeom.dispose();
+      snowMat.dispose();
+      particleTexture.dispose();
       renderer.dispose();
     };
   }, []);
@@ -190,6 +283,7 @@ export default function ThreeBackground() {
   return (
     <div
       ref={mountRef}
+      aria-hidden="true"
       className="fixed inset-0 pointer-events-none z-0 overflow-hidden"
     />
   );

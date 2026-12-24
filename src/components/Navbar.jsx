@@ -1,128 +1,127 @@
-import React, { useState, useEffect } from "react";
-import { Menu, X, Code2, Sparkles } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Menu, X, Terminal, Zap } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "./SocialIcons";
+import { personalInfo } from "../data/portfolioData";
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 40);
-    };
-    window.addEventListener("scroll", handleScroll);
+    const handleScroll = () => setScrolled(window.scrollY > 30);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   const navLinks = [
-    { name: "Home", href: "#home" },
-    { name: "About", href: "#about" },
-    { name: "Skills", href: "#skills" },
-    { name: "Projects", href: "#projects" },
-    { name: "Certificates", href: "#certificates" },
-    { name: "Contact", href: "#contact" },
+    { name: "ABOUT", href: "#about" },
+    { name: "EXPERIENCE", href: "#experience" },
+    { name: "SKILLS", href: "#skills" },
+    { name: "PROJECTS", href: "#projects" },
+    { name: "CERTIFICATES", href: "#certificates" },
+    { name: "CONTACT", href: "#contact" },
   ];
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled
-          ? "py-4 bg-[#050714]/80 backdrop-blur-xl border-b border-cyan-500/20 shadow-lg shadow-cyan-500/5"
-          : "py-6 bg-transparent"
+          ? "py-3 bg-[#040610]/90 backdrop-blur-xl border-b border-cyan-500/25 shadow-lg shadow-cyan-500/10"
+          : "py-4 bg-transparent"
       }`}
     >
-      <div className="max-w-7xl mx-auto px-6 md:px-12 flex justify-between items-center">
-        {/* Brand Logo */}
-        <a
-          href="#home"
-          className="flex items-center gap-3 group text-2xl font-black tracking-wider"
-        >
-          <div className="relative w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-purple-600 flex items-center justify-center p-[2px] transition duration-300 group-hover:scale-110 group-hover:rotate-6 shadow-lg shadow-cyan-500/30">
-            <div className="w-full h-full bg-[#0a0d24] rounded-[10px] flex items-center justify-center">
-              <Code2 className="w-5 h-5 text-cyan-400" />
+      <div className="max-w-7xl mx-auto px-5 md:px-10 flex justify-between items-center">
+        <a href="#home" className="flex items-center gap-3 group">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-purple-600 p-[1.5px] shadow-lg shadow-cyan-500/25 group-hover:scale-105 transition">
+            <div className="w-full h-full bg-[#060918] rounded-[10px] flex items-center justify-center">
+              <Terminal className="w-5 h-5 text-cyan-400" />
             </div>
           </div>
-          <span className="font-extrabold text-white tracking-widest text-xl md:text-2xl">
-            TEJURA<span className="text-cyan-400 neon-glow-cyan">.RAHUL</span>
-          </span>
+          <div>
+            <span className="font-display font-bold text-white tracking-wider text-base sm:text-lg block leading-none">
+              TEJURA<span className="text-cyan-400 neon-text-cyan">.RAHUL</span>
+            </span>
+            <span className="text-[10px] font-mono-code text-emerald-400 flex items-center gap-1 mt-0.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              SYS_ONLINE
+            </span>
+          </div>
         </a>
 
-        {/* Desktop Nav Links */}
-        <nav className="hidden lg:flex items-center gap-1 bg-white/[0.04] border border-white/10 rounded-full px-6 py-2 backdrop-blur-md">
+        <nav
+          aria-label="Primary Navigation"
+          className="hidden lg:flex items-center gap-1 bg-[#0b1022]/80 border border-cyan-500/20 rounded-xl px-3 py-1.5 backdrop-blur-md"
+        >
           {navLinks.map((link) => (
             <a
               key={link.name}
               href={link.href}
-              className="px-4 py-2 text-sm font-semibold text-gray-300 hover:text-cyan-400 rounded-full transition-all hover:bg-cyan-500/10 flex items-center gap-1"
+              className="px-3 py-1.5 text-xs font-mono-code font-semibold text-slate-300 hover:text-cyan-300 hover:bg-cyan-500/10 rounded-lg transition"
             >
               {link.name}
             </a>
           ))}
         </nav>
 
-        {/* Right CTA Actions */}
-        <div className="hidden lg:flex items-center gap-4">
+        <div className="hidden lg:flex items-center gap-2.5">
           <a
-            href="https://github.com/Rahul202408"
+            href={personalInfo.github}
             target="_blank"
             rel="noopener noreferrer"
-            className="p-2.5 rounded-xl bg-white/5 border border-white/10 hover:border-cyan-400/50 hover:text-cyan-400 transition"
-            title="GitHub"
+            aria-label="GitHub Profile"
+            className="p-2.5 rounded-xl bg-white/5 border border-white/10 hover:border-cyan-400/50 text-slate-300 hover:text-cyan-400 transition"
           >
-            <GithubIcon className="w-5 h-5" />
+            <GithubIcon className="w-4 h-4" />
           </a>
           <a
-            href="https://www.linkedin.com/in/tejura-rahul-2025rajkot/"
+            href={personalInfo.linkedin}
             target="_blank"
             rel="noopener noreferrer"
-            className="p-2.5 rounded-xl bg-white/5 border border-white/10 hover:border-cyan-400/50 hover:text-cyan-400 transition"
-            title="LinkedIn"
+            aria-label="LinkedIn Profile"
+            className="p-2.5 rounded-xl bg-white/5 border border-white/10 hover:border-cyan-400/50 text-slate-300 hover:text-cyan-400 transition"
           >
-            <LinkedinIcon className="w-5 h-5" />
+            <LinkedinIcon className="w-4 h-4" />
           </a>
           <a
             href="#contact"
-            className="relative inline-flex items-center justify-center p-0.5 overflow-hidden text-sm font-bold rounded-xl group bg-gradient-to-br from-cyan-400 via-blue-500 to-purple-600 group-hover:from-cyan-400 group-hover:to-purple-600 text-white shadow-lg shadow-cyan-500/25 hover:shadow-cyan-500/50 hover:scale-105 transition duration-300"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 text-black font-display font-bold text-xs tracking-wider uppercase shadow-lg shadow-cyan-500/25 hover:brightness-110 transition"
           >
-            <span className="relative px-5 py-2.5 transition-all ease-in duration-75 bg-[#0a0d24] rounded-[10px] group-hover:bg-opacity-0 flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-cyan-400 group-hover:text-white" />
-              Let's Talk
-            </span>
+            <Zap className="w-3.5 h-3.5" />
+            Hire_Me
           </a>
         </div>
 
-        {/* Mobile Hamburger Toggle */}
         <button
+          type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="lg:hidden p-3 rounded-xl bg-white/5 border border-white/10 text-cyan-400 hover:bg-cyan-500/10 transition"
+          aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={mobileMenuOpen}
+          className="lg:hidden p-2.5 rounded-xl bg-white/5 border border-cyan-500/30 text-cyan-400"
         >
-          {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
       </div>
 
-      {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-[#0a0d24]/95 border-b border-cyan-500/20 backdrop-blur-2xl px-6 py-6 transition-all duration-300 animate-fadeIn">
-          <div className="flex flex-col gap-4">
+        <div className="lg:hidden bg-[#070b1a]/95 border-b border-cyan-500/25 backdrop-blur-2xl px-6 py-5 animate-fadeIn">
+          <div className="flex flex-col gap-2">
             {navLinks.map((link) => (
               <a
                 key={link.name}
                 href={link.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className="px-4 py-3 text-lg font-semibold text-gray-200 hover:text-cyan-400 hover:bg-cyan-500/10 rounded-xl transition"
+                className="px-4 py-2.5 text-sm font-mono-code font-semibold text-slate-200 hover:text-cyan-400 hover:bg-cyan-500/10 rounded-xl transition"
               >
                 {link.name}
               </a>
             ))}
-            <div className="pt-4 border-t border-white/10 flex items-center gap-4">
-              <a
-                href="#contact"
-                onClick={() => setMobileMenuOpen(false)}
-                className="w-full text-center py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-purple-600 text-black font-extrabold shadow-lg"
-              >
-                Get In Touch
-              </a>
-            </div>
+            <a
+              href="#contact"
+              onClick={() => setMobileMenuOpen(false)}
+              className="mt-2 w-full text-center py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 text-black font-display font-bold text-sm uppercase"
+            >
+              Start_Mission
+            </a>
           </div>
         </div>
       )}
