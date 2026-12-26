@@ -1,7 +1,7 @@
 export const personalInfo = {
   name: "Tejura Rahul",
   shortName: "TR",
-  role: "Flutter & React Developer",
+  role: "React & Mobile App Developer",
   tagline:
     "Building production-ready Flutter mobile apps published on Google Play Store and fast, modern React web applications.",
   location: "Rajkot, Gujarat, India",
@@ -21,7 +21,7 @@ export const experiences = [
     id: "applified-intern",
     role: "React.js Developer Intern",
     company: "Applified (Simplified Web & Mobile Apps)",
-    period: "Apr 2026 – Oct 2026 (7 Months)",
+    period: "Apr 2026 – Oct 2026 (6 Months)",
     location: "Rajkot, Gujarat",
     type: "Internship",
     mentor: "Kedar Dave (Founder)",

@@ -1,75 +1,104 @@
 import { useState, useEffect } from "react";
-import { Menu, X, Terminal, Zap } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "./SocialIcons";
 import { personalInfo } from "../data/portfolioData";
 
+const navLinks = [
+  { name: "About", href: "#about", id: "about" },
+  { name: "Experience", href: "#experience", id: "experience" },
+  { name: "Skills", href: "#skills", id: "skills" },
+  { name: "Projects", href: "#projects", id: "projects" },
+  { name: "Certificates", href: "#certificates", id: "certificates" },
+  { name: "Contact", href: "#contact", id: "contact" },
+];
+
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [activeSection, setActiveSection] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 30);
+    const handleScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 20);
+      const maxScroll = Math.max(
+        document.documentElement.scrollHeight - window.innerHeight,
+        1
+      );
+      setScrollProgress(Math.min(100, Math.max(0, (y / maxScroll) * 100)));
+    };
+
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const navLinks = [
-    { name: "ABOUT", href: "#about" },
-    { name: "EXPERIENCE", href: "#experience" },
-    { name: "SKILLS", href: "#skills" },
-    { name: "PROJECTS", href: "#projects" },
-    { name: "CERTIFICATES", href: "#certificates" },
-    { name: "CONTACT", href: "#contact" },
-  ];
+  useEffect(() => {
+    const sections = navLinks
+      .map((l) => document.getElementById(l.id))
+      .filter(Boolean);
+    if (!sections.length || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveSection(entry.target.id);
+          }
+        }
+      },
+      { rootMargin: "-35% 0px -55% 0px" }
+    );
+
+    sections.forEach((sec) => observer.observe(sec));
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      className={`sticky top-0 z-40 transition-all duration-200 ${
         scrolled
-          ? "py-3 bg-[#040610]/90 backdrop-blur-xl border-b border-cyan-500/25 shadow-lg shadow-cyan-500/10"
-          : "py-4 bg-transparent"
+          ? "bg-[#090d1a]/90 backdrop-blur-lg border-b border-slate-800/80 shadow-lg shadow-slate-950/35"
+          : "bg-[#090d1a]/65 backdrop-blur-sm border-b border-transparent"
       }`}
     >
-      <div className="max-w-7xl mx-auto px-5 md:px-10 flex justify-between items-center">
-        <a href="#home" className="flex items-center gap-3 group">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-purple-600 p-[1.5px] shadow-lg shadow-cyan-500/25 group-hover:scale-105 transition">
-            <div className="w-full h-full bg-[#060918] rounded-[10px] flex items-center justify-center">
-              <Terminal className="w-5 h-5 text-cyan-400" />
-            </div>
-          </div>
-          <div>
-            <span className="font-display font-bold text-white tracking-wider text-base sm:text-lg block leading-none">
-              TEJURA<span className="text-cyan-400 neon-text-cyan">.RAHUL</span>
-            </span>
-            <span className="text-[10px] font-mono-code text-emerald-400 flex items-center gap-1 mt-0.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              SYS_ONLINE
-            </span>
-          </div>
+      <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex justify-between items-center">
+        <a href="#home" className="flex items-center gap-2.5 group">
+          <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 via-violet-500 to-rose-500 text-white font-heading font-extrabold text-sm flex items-center justify-center shadow-md shadow-violet-500/25 group-hover:scale-105 transition-transform">
+            {personalInfo.shortName}
+          </span>
+          <span className="font-heading font-bold text-white tracking-tight text-base sm:text-lg">
+            {personalInfo.name}
+          </span>
         </a>
 
-        <nav
-          aria-label="Primary Navigation"
-          className="hidden lg:flex items-center gap-1 bg-[#0b1022]/80 border border-cyan-500/20 rounded-xl px-3 py-1.5 backdrop-blur-md"
-        >
-          {navLinks.map((link) => (
-            <a
-              key={link.name}
-              href={link.href}
-              className="px-3 py-1.5 text-xs font-mono-code font-semibold text-slate-300 hover:text-cyan-300 hover:bg-cyan-500/10 rounded-lg transition"
-            >
-              {link.name}
-            </a>
-          ))}
+        <nav aria-label="Primary Navigation" className="hidden md:flex items-center gap-1">
+          {navLinks.map((link) => {
+            const isActive = activeSection === link.id;
+            return (
+              <a
+                key={link.name}
+                href={link.href}
+                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                  isActive
+                    ? "bg-white/10 text-cyan-300"
+                    : "text-slate-300 hover:text-white hover:bg-white/5"
+                }`}
+              >
+                {link.name}
+              </a>
+            );
+          })}
         </nav>
 
-        <div className="hidden lg:flex items-center gap-2.5">
+        <div className="hidden md:flex items-center gap-2">
           <a
             href={personalInfo.github}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="GitHub Profile"
-            className="p-2.5 rounded-xl bg-white/5 border border-white/10 hover:border-cyan-400/50 text-slate-300 hover:text-cyan-400 transition"
+            className="p-2 rounded-lg text-slate-400 hover:text-cyan-300 hover:bg-cyan-500/10 transition-colors"
           >
             <GithubIcon className="w-4 h-4" />
           </a>
@@ -78,16 +107,15 @@ export default function Navbar() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="LinkedIn Profile"
-            className="p-2.5 rounded-xl bg-white/5 border border-white/10 hover:border-cyan-400/50 text-slate-300 hover:text-cyan-400 transition"
+            className="p-2 rounded-lg text-slate-400 hover:text-violet-300 hover:bg-violet-500/10 transition-colors"
           >
             <LinkedinIcon className="w-4 h-4" />
           </a>
           <a
             href="#contact"
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 text-black font-display font-bold text-xs tracking-wider uppercase shadow-lg shadow-cyan-500/25 hover:brightness-110 transition"
+            className="ml-1 px-4 py-2 rounded-lg bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500 text-white text-sm font-semibold hover:brightness-110 transition shadow-md shadow-blue-500/20"
           >
-            <Zap className="w-3.5 h-3.5" />
-            Hire_Me
+            Contact Me
           </a>
         </div>
 
@@ -96,31 +124,61 @@ export default function Navbar() {
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
           aria-expanded={mobileMenuOpen}
-          className="lg:hidden p-2.5 rounded-xl bg-white/5 border border-cyan-500/30 text-cyan-400"
+          className="md:hidden p-2 rounded-lg border border-slate-700/80 text-slate-200 hover:bg-slate-800/70 transition-colors"
         >
           {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
       </div>
 
+      {/* Subtle Scroll Progress Line */}
+      <div aria-hidden="true" className="h-[2px] w-full bg-transparent">
+        <div
+          className="h-full bg-gradient-to-r from-cyan-400 via-violet-500 to-rose-500 transition-[width] duration-75"
+          style={{ width: `${scrollProgress}%` }}
+        />
+      </div>
+
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-[#070b1a]/95 border-b border-cyan-500/25 backdrop-blur-2xl px-6 py-5 animate-fadeIn">
-          <div className="flex flex-col gap-2">
+        <div className="md:hidden bg-[#0e1428] border-b border-slate-800 px-5 py-4 animate-fadeIn">
+          <div className="flex flex-col gap-1">
             {navLinks.map((link) => (
               <a
                 key={link.name}
                 href={link.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className="px-4 py-2.5 text-sm font-mono-code font-semibold text-slate-200 hover:text-cyan-400 hover:bg-cyan-500/10 rounded-xl transition"
+                className={`px-3 py-2.5 text-sm font-medium rounded-lg transition-colors ${
+                  activeSection === link.id
+                    ? "bg-white/10 text-cyan-300"
+                    : "text-slate-200 hover:text-cyan-300 hover:bg-white/5"
+                }`}
               >
                 {link.name}
               </a>
             ))}
+            <div className="flex items-center gap-2 pt-2 mt-1 border-t border-slate-800">
+              <a
+                href={personalInfo.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 py-2 rounded-lg bg-white/5 text-slate-200 text-xs font-medium flex items-center justify-center gap-1.5"
+              >
+                <GithubIcon className="w-3.5 h-3.5 text-cyan-400" /> GitHub
+              </a>
+              <a
+                href={personalInfo.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 py-2 rounded-lg bg-white/5 text-slate-200 text-xs font-medium flex items-center justify-center gap-1.5"
+              >
+                <LinkedinIcon className="w-3.5 h-3.5 text-violet-400" /> LinkedIn
+              </a>
+            </div>
             <a
               href="#contact"
               onClick={() => setMobileMenuOpen(false)}
-              className="mt-2 w-full text-center py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 text-black font-display font-bold text-sm uppercase"
+              className="mt-2 py-2.5 text-center rounded-lg bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500 text-white text-sm font-semibold hover:brightness-110 transition"
             >
-              Start_Mission
+              Contact Me
             </a>
           </div>
         </div>

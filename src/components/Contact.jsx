@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Mail, Phone, MapPin, Send, CheckCircle2 } from "lucide-react";
-import Reveal from "./Reveal";
+import { Mail, Phone, MapPin, Send, CheckCircle2, Copy, Check } from "lucide-react";
+import FadeIn from "./FadeIn";
 import { GithubIcon, LinkedinIcon } from "./SocialIcons";
 import { personalInfo } from "../data/portfolioData";
 
@@ -13,6 +13,19 @@ export default function Contact() {
   });
   const [isSending, setIsSending] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyEmail = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    try {
+      await navigator.clipboard.writeText(personalInfo.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    } catch {
+      // ignore if clipboard permission is unavailable
+    }
+  };
 
   const openMailtoFallback = () => {
     window.location.href = `mailto:${personalInfo.email}?subject=${encodeURIComponent(
@@ -63,126 +76,134 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="py-20 px-5 md:px-10 border-t border-cyan-500/15">
-      <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-14">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-400 text-xs font-mono-code font-semibold mb-4">
-            <Mail className="w-3.5 h-3.5" /> GET IN TOUCH
-          </div>
-          <h2 className="font-display text-4xl md:text-5xl font-bold tracking-tight text-white">
-            LET&apos;S WORK{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500">
-              TOGETHER
+    <section id="contact" className="py-20 px-5 sm:px-8 border-t border-slate-800/80">
+      <div className="max-w-6xl mx-auto">
+        <FadeIn variant="heading" className="mb-10">
+          <span className="text-xs font-semibold uppercase tracking-wider text-cyan-400 block mb-2">
+            Get in Touch
+          </span>
+          <h2 className="font-heading text-3xl font-bold text-white">
+            Let&apos;s{" "}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-violet-400 to-rose-400 text-gradient-animate">
+              Work Together
             </span>
           </h2>
-          <p className="mt-3 text-slate-400 text-base md:text-lg max-w-2xl mx-auto">
+          <p className="mt-2 text-sm sm:text-base text-slate-400">
             Open to full-time roles, freelance mobile/web projects, and collaborations.
           </p>
-        </div>
+        </FadeIn>
 
         <div className="grid lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-5 flex flex-col gap-4">
-            <Reveal direction="left" delay={60}>
+          <FadeIn delay={60} className="lg:col-span-5 space-y-3.5">
+            <div className="surface-card rounded-2xl p-4 flex items-center justify-between gap-3">
               <a
                 href={`mailto:${personalInfo.email}`}
-                className="hud-card rounded-2xl p-5 flex items-center gap-4"
+                className="flex items-center gap-4 min-w-0 flex-1"
               >
-                <div className="p-3 rounded-xl bg-cyan-500/15 text-cyan-400 border border-cyan-400/25">
+                <div className="p-3 rounded-xl bg-gradient-to-br from-cyan-500/20 to-blue-500/15 text-cyan-300 border border-cyan-400/20 flex-shrink-0">
                   <Mail className="w-5 h-5" />
                 </div>
-                <div className="overflow-hidden">
-                  <span className="text-[11px] font-mono-code text-cyan-400 uppercase tracking-wider block">
-                    Email
-                  </span>
-                  <span className="text-white font-semibold text-sm sm:text-base truncate block">
+                <div className="min-w-0">
+                  <span className="text-xs text-cyan-300 block">Email</span>
+                  <span className="text-sm sm:text-base font-medium text-white truncate block">
                     {personalInfo.email}
                   </span>
                 </div>
               </a>
-            </Reveal>
 
-            <Reveal direction="left" delay={140}>
-              <a
-                href={personalInfo.phoneHref}
-                className="hud-card rounded-2xl p-5 flex items-center gap-4"
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                aria-label="Copy email address"
+                className="px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 hover:border-cyan-400/40 text-xs font-medium text-slate-300 hover:text-white transition-colors inline-flex items-center gap-1.5 flex-shrink-0"
               >
-                <div className="p-3 rounded-xl bg-purple-500/15 text-purple-400 border border-purple-400/25">
-                  <Phone className="w-5 h-5" />
-                </div>
-                <div>
-                  <span className="text-[11px] font-mono-code text-purple-400 uppercase tracking-wider block">
-                    Phone / WhatsApp
-                  </span>
-                  <span className="text-white font-semibold text-sm sm:text-base block">
-                    {personalInfo.phone}
-                  </span>
-                </div>
+                {copied ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    <span className="text-emerald-300">Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5 text-cyan-400" />
+                    <span>Copy</span>
+                  </>
+                )}
+              </button>
+            </div>
+
+            <a
+              href={personalInfo.phoneHref}
+              className="surface-card rounded-2xl p-4 flex items-center gap-4"
+            >
+              <div className="p-3 rounded-xl bg-gradient-to-br from-violet-500/20 to-fuchsia-500/15 text-violet-300 border border-violet-400/20 flex-shrink-0">
+                <Phone className="w-5 h-5" />
+              </div>
+              <div>
+                <span className="text-xs text-violet-300 block">Phone / WhatsApp</span>
+                <span className="text-sm sm:text-base font-medium text-white block">
+                  {personalInfo.phone}
+                </span>
+              </div>
+            </a>
+
+            <div className="surface-card rounded-2xl p-4 flex items-center gap-4">
+              <div className="p-3 rounded-xl bg-gradient-to-br from-emerald-500/20 to-teal-500/15 text-emerald-300 border border-emerald-400/20 flex-shrink-0">
+                <MapPin className="w-5 h-5" />
+              </div>
+              <div>
+                <span className="text-xs text-emerald-300 block">Location</span>
+                <span className="text-sm sm:text-base font-medium text-white block">
+                  {personalInfo.location}
+                </span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 pt-1">
+              <a
+                href={personalInfo.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="py-3 rounded-xl bg-white/5 border border-cyan-400/25 hover:border-cyan-400/60 text-slate-100 font-medium transition-colors flex items-center justify-center gap-2 text-sm"
+              >
+                <GithubIcon className="w-4 h-4 text-cyan-400" /> GitHub
               </a>
-            </Reveal>
+              <a
+                href={personalInfo.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="py-3 rounded-xl bg-white/5 border border-violet-400/25 hover:border-violet-400/60 text-slate-100 font-medium transition-colors flex items-center justify-center gap-2 text-sm"
+              >
+                <LinkedinIcon className="w-4 h-4 text-violet-400" /> LinkedIn
+              </a>
+            </div>
+          </FadeIn>
 
-            <Reveal direction="left" delay={220}>
-              <div className="hud-card rounded-2xl p-5 flex items-center gap-4">
-                <div className="p-3 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-400/25">
-                  <MapPin className="w-5 h-5" />
-                </div>
-                <div>
-                  <span className="text-[11px] font-mono-code text-emerald-400 uppercase tracking-wider block">
-                    Base Location
-                  </span>
-                  <p className="text-white font-semibold text-sm sm:text-base">
-                    {personalInfo.location}
-                  </p>
-                </div>
-              </div>
-            </Reveal>
-
-            <Reveal direction="left" delay={280}>
-              <div className="grid grid-cols-2 gap-3 pt-1">
-                <a
-                  href={personalInfo.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="py-3 rounded-xl bg-white/5 border border-white/10 hover:border-cyan-400/50 text-white font-semibold transition flex items-center justify-center gap-2 text-sm"
-                >
-                  <GithubIcon className="w-4 h-4 text-cyan-400" /> GitHub
-                </a>
-                <a
-                  href={personalInfo.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="py-3 rounded-xl bg-white/5 border border-white/10 hover:border-purple-400/50 text-white font-semibold transition flex items-center justify-center gap-2 text-sm"
-                >
-                  <LinkedinIcon className="w-4 h-4 text-purple-400" /> LinkedIn
-                </a>
-              </div>
-            </Reveal>
-          </div>
-
-          <Reveal direction="right" delay={120} className="lg:col-span-7">
-            <div className="hud-card rounded-3xl p-6 md:p-8">
-              <h3 className="font-display text-xl font-bold text-white mb-5">
-                SEND_TRANSMISSION
+          <FadeIn delay={140} className="lg:col-span-7 surface-card rounded-2xl overflow-hidden">
+            <div className="h-1 w-full bg-gradient-to-r from-cyan-400 via-violet-500 to-rose-500" />
+            <div className="p-6 sm:p-8">
+              <h3 className="font-heading text-lg font-bold text-white mb-5">
+                Send a Message
               </h3>
 
               {submitted ? (
-                <div className="p-8 rounded-2xl bg-emerald-500/10 border border-emerald-400/35 text-center animate-fadeIn">
+                <div className="p-8 rounded-xl bg-emerald-500/10 border border-emerald-400/30 text-center animate-fadeIn">
                   <CheckCircle2 className="w-10 h-10 text-emerald-400 mx-auto mb-3" />
-                  <h4 className="font-display text-xl font-bold text-white mb-1.5">
-                    TRANSMISSION_RECEIVED
+                  <h4 className="font-heading text-lg font-bold text-white mb-1">
+                    Message Sent
                   </h4>
                   <p className="text-emerald-300 text-sm">
-                    Thank you! I&apos;ll get back to you shortly.
+                    Thank you for reaching out. I&apos;ll get back to you shortly.
                   </p>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-4">
-                  <div className="grid md:grid-cols-2 gap-4">
+                  <div className="grid sm:grid-cols-2 gap-4">
                     <div>
                       <label
                         htmlFor="contact-name"
-                        className="block text-[11px] font-mono-code text-cyan-400 uppercase tracking-wider mb-1.5"
+                        className="block text-xs font-medium text-slate-300 mb-1.5"
                       >
-                        Your Name *
+                        Name *
                       </label>
                       <input
                         id="contact-name"
@@ -192,17 +213,17 @@ export default function Contact() {
                         onChange={(e) =>
                           setFormData({ ...formData, name: e.target.value })
                         }
-                        placeholder="e.g. Alex Smith"
-                        className="w-full px-4 py-3 rounded-xl bg-black/50 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition text-sm"
+                        placeholder="Your name"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition-colors text-sm"
                       />
                     </div>
 
                     <div>
                       <label
                         htmlFor="contact-email"
-                        className="block text-[11px] font-mono-code text-cyan-400 uppercase tracking-wider mb-1.5"
+                        className="block text-xs font-medium text-slate-300 mb-1.5"
                       >
-                        Your Email *
+                        Email *
                       </label>
                       <input
                         id="contact-email"
@@ -212,8 +233,8 @@ export default function Contact() {
                         onChange={(e) =>
                           setFormData({ ...formData, email: e.target.value })
                         }
-                        placeholder="e.g. alex@example.com"
-                        className="w-full px-4 py-3 rounded-xl bg-black/50 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition text-sm"
+                        placeholder="you@example.com"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-white placeholder-slate-500 focus:outline-none focus:border-violet-400 transition-colors text-sm"
                       />
                     </div>
                   </div>
@@ -221,7 +242,7 @@ export default function Contact() {
                   <div>
                     <label
                       htmlFor="contact-subject"
-                      className="block text-[11px] font-mono-code text-cyan-400 uppercase tracking-wider mb-1.5"
+                      className="block text-xs font-medium text-slate-300 mb-1.5"
                     >
                       Subject
                     </label>
@@ -232,15 +253,15 @@ export default function Contact() {
                       onChange={(e) =>
                         setFormData({ ...formData, subject: e.target.value })
                       }
-                      placeholder="Project Discussion / Freelance / Hiring"
-                      className="w-full px-4 py-3 rounded-xl bg-black/50 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition text-sm"
+                      placeholder="Project discussion, freelance, or hiring"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition-colors text-sm"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="contact-message"
-                      className="block text-[11px] font-mono-code text-cyan-400 uppercase tracking-wider mb-1.5"
+                      className="block text-xs font-medium text-slate-300 mb-1.5"
                     >
                       Message *
                     </label>
@@ -253,27 +274,27 @@ export default function Contact() {
                         setFormData({ ...formData, message: e.target.value })
                       }
                       placeholder="Tell me about your project or opportunity..."
-                      className="w-full px-4 py-3 rounded-xl bg-black/50 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition text-sm"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-white placeholder-slate-500 focus:outline-none focus:border-violet-400 transition-colors text-sm"
                     />
                   </div>
 
                   <button
                     type="submit"
                     disabled={isSending}
-                    className="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-600 text-black font-display font-bold text-sm uppercase tracking-wider disabled:opacity-50 hover:brightness-110 transition flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/20"
+                    className="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500 text-white font-semibold text-sm disabled:opacity-50 hover:brightness-110 transition flex items-center justify-center gap-2 shadow-lg shadow-violet-500/20"
                   >
                     {isSending ? (
-                      "TRANSMITTING..."
+                      "Sending..."
                     ) : (
                       <>
-                        Send Transmission <Send className="w-4 h-4" />
+                        Send Message <Send className="w-4 h-4" />
                       </>
                     )}
                   </button>
                 </form>
               )}
             </div>
-          </Reveal>
+          </FadeIn>
         </div>
       </div>
     </section>
